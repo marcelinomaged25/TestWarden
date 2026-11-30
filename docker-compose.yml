@@ -1,3 +1,7 @@
+# Local deployment (Section 5.7): docker compose up -d db, then
+# alembic upgrade head, then uvicorn (or the api service below).
+# Sandbox containers are started by the worker through the Docker API and
+# share no network with the api container.
 services:
   db:
     image: postgres:16
@@ -10,5 +14,16 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      # Keys live in the API container's environment only (Section 5.8).
+      TESTWARDEN_DATABASE_URL: postgresql+psycopg2://testwarden:testwarden@db:5432/testwarden
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - db
 volumes:
   pgdata:

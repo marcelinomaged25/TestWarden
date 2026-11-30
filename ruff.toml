@@ -1,4 +1,8 @@
 src = ["backend"]
 
+[lint]
+# UP017: keep datetime.timezone.utc; it reads the same and works on 3.10 dev boxes.
+ignore = ["UP017"]
+
 [lint.isort]
 known-first-party = ["app"]

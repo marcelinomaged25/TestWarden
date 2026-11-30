@@ -1,0 +1,10 @@
+# Adapter manifest validated by the registry (Section 8.3.3).
+id: python
+display_name: Python
+extensions: [".py"]
+build_files: ["pyproject.toml", "requirements.txt"]
+sandbox_image: tw-sandbox-python:3.11
+test_framework: pytest
+coverage_tool: coverage.py
+mutation_tool: mutmut
+min_core_version: "1.0"
