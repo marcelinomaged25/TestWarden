@@ -1,4 +1,4 @@
-name: CI
+name: ci
 on:
   push:
     branches: [main]
@@ -9,10 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
+        with: { python-version: "3.11" }
+      - run: pip install -r backend/requirements.txt ruff
       - run: ruff check backend
-      - run: pytest
-        working-directory: backend
+      - run: pytest backend/tests -q
+      - name: language boundary check
+        run: "! grep -rEi 'jacoco|pitest|jest|stryker' backend/app --include=*.py --exclude-dir=languages"
