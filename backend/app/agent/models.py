@@ -23,11 +23,12 @@ class ModelClient(Protocol):
 class ModelRouter:
     """Picks the model for a step and enforces tiered routing (Section 5.5).
 
-    pick(step="repair", attempt>=settings.repair_escalation_after_attempts + 1)
-    routes to the stronger model; everything else uses the default.
+    Uses the cheap default model for initial generation and escalates to the
+    stronger model on repair (after `repair_escalation_after_attempts` or when
+    the acceptance gate rejects weak assertions / zero coverage delta).
     """
 
-    def pick(self, step: str, attempt: int) -> ModelClient:
+    def pick(self, step: str, attempt: int, weak_acceptance: bool = False) -> ModelClient:
         """Return the client for this step and attempt number. Owned by stream 6."""
         raise NotImplementedError("ModelRouter.pick: implement per Section 5.5 (stream 6)")
 

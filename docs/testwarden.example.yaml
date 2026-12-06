@@ -1,0 +1,24 @@
+# testwarden.yaml — Tier 1 explicit environment config (always wins over auto-detect)
+language: python
+level: unit
+test_types:
+  - behavior
+python:
+  version: "3.11"
+  install_cmd: "pip install -e .[test]"   # or: uv sync / poetry install
+  test_cmd: "pytest -x -q"
+  preflight_cmd: "pytest --collect-only -q"
+  source_dirs: ["src"]
+  test_dir: "tests"
+  env_vars:
+    DJANGO_SETTINGS_MODULE: "app.settings.test"
+docker:
+  dockerfile: null                        # optional path to repo Dockerfile (Tier 2)
+  compose_file: null                      # optional compose file (Phase 3 integration)
+  system_packages: ["libpq-dev"]
+limits:
+  max_attempts: 3                         # bounded total attempts (static + runtime repairs)
+  flaky_reruns: 3                         # clean container reruns after acceptance
+  run_timeout_sec: 600
+targets:
+  exclude: ["migrations/**", "**/__init__.py"]

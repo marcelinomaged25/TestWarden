@@ -113,9 +113,10 @@ class PythonAdapter:
         raise NotImplementedError("prompt_pack: implement per Section 6.5.1 (stream 6)")
 
     def static_check(self, test_source: str, repo: Path) -> list[Issue]:
-        """Check with ast that every import and referenced symbol exists.
+        """Verify syntax, imports, and referenced symbols against ast + built venv.
 
-        Failures go back to the model as a repair prompt without consuming
-        an attempt (Section 6.5, check step). Owned by stream 6.
+        Failures feed back to the model as a repair prompt and ARE charged to
+        the bounded per-target attempt budget (preventing infinite retry loops).
+        Owned by stream 6.
         """
         raise NotImplementedError("static_check: implement per Section 6.5 (stream 6)")

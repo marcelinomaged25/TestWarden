@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  .tint-primary{background:color-mix(in srgb,var(--primary,#2563eb) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--primary,#2563eb) 35%,var(--border,#cbd5e1))}
+  .tint-success{background:color-mix(in srgb,var(--success,#16a34a) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--success,#16a34a) 40%,var(--border,#cbd5e1))}
+  .tint-warning{background:color-mix(in srgb,var(--warning,#d97706) 10%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--warning,#d97706) 45%,var(--border,#cbd5e1))}
+  .tint-error{background:color-mix(in srgb,var(--error,#dc2626) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--error,#dc2626) 40%,var(--border,#cbd5e1))}
+  .tint-c1{background:color-mix(in srgb,var(--chart-1,#0891b2) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--chart-1,#0891b2) 40%,var(--border,#cbd5e1))}
+  .tint-c2{background:color-mix(in srgb,var(--chart-2,#64748b) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--chart-2,#64748b) 40%,var(--border,#cbd5e1))}
+  .tint-c3{background:color-mix(in srgb,var(--chart-3,#9333ea) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--chart-3,#9333ea) 40%,var(--border,#cbd5e1))}
+  .tint-c4{background:color-mix(in srgb,var(--chart-4,#4f46e5) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--chart-4,#4f46e5) 40%,var(--border,#cbd5e1))}
+  .tint-c5{background:color-mix(in srgb,var(--chart-5,#0d9488) 9%,var(--card,#ffffff));border-color:color-mix(in srgb,var(--chart-5,#0d9488) 40%,var(--border,#cbd5e1))}
+  .box{border:1px solid var(--border,#cbd5e1);border-radius:8px;padding:8px 10px;background:var(--card,#ffffff)}
+  .layer{border:1px solid var(--border,#cbd5e1);border-radius:12px;padding:12px}
+  .badge{display:inline-block;font-size:12px;line-height:16px;padding:0 6px;border-radius:999px;border:1px solid var(--border,#cbd5e1);margin-left:6px;vertical-align:middle}
+  .b-active{background:var(--success,#16a34a);color:var(--background,#ffffff);border-color:var(--success,#16a34a)}
+  .b-later{background:color-mix(in srgb,var(--warning,#d97706) 22%,var(--card,#ffffff));border-color:var(--warning,#d97706)}
+  .b-new{background:color-mix(in srgb,var(--primary,#2563eb) 18%,var(--card,#ffffff));border-color:var(--primary,#2563eb)}
+  .dim{opacity:.38;filter:grayscale(.6)}
+  .lt{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;color:var(--muted-foreground,#475569)}
+  .sub{font-size:12px;color:var(--muted-foreground,#475569)}
+  .arrow{text-align:center;color:var(--muted-foreground,#475569);font-size:14px;line-height:14px;padding:2px 0}
+  .tab{padding:8px 12px;border-bottom:2px solid transparent;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted-foreground,#475569)}
+  .tab.on{border-color:var(--primary,#2563eb);color:var(--foreground,#0f172a);font-weight:600}
+  .hidden{display:none}
+  .dec{border:1px dashed var(--warning,#d97706);border-radius:8px;padding:6px 10px;background:color-mix(in srgb,var(--warning,#d97706) 12%,var(--card,#ffffff))}
+  .frame{border:2px dashed var(--border,#cbd5e1);border-radius:12px;padding:10px}
+  pre{background:var(--content,#f1f5f9);border:1px solid var(--border,#cbd5e1);border-radius:8px;padding:10px;font-size:12px;overflow-x:auto;color:var(--code-foreground,#0f172a)}
+  th,td{border:1px solid var(--border,#cbd5e1);padding:6px 8px;text-align:left;vertical-align:top;font-size:12px}
+  th{background:var(--content,#f1f5f9)}
+  svg .n{fill:var(--card,#ffffff);stroke:var(--border,#94a3b8);stroke-width:1.5}
+  svg .ns{fill:color-mix(in srgb,var(--success,#16a34a) 14%,var(--card,#ffffff));stroke:var(--success,#16a34a);stroke-width:1.5}
+  svg .ne{fill:color-mix(in srgb,var(--error,#dc2626) 12%,var(--card,#ffffff));stroke:var(--error,#dc2626);stroke-width:1.5}
+  svg .nw{fill:color-mix(in srgb,var(--warning,#d97706) 16%,var(--card,#ffffff));stroke:var(--warning,#d97706);stroke-width:1.5}
+  svg .nd{fill:color-mix(in srgb,var(--warning,#d97706) 14%,var(--card,#ffffff));stroke:var(--warning,#d97706);stroke-width:1.5}
+  svg .na{fill:color-mix(in srgb,var(--chart-5,#0d9488) 10%,var(--card,#ffffff));stroke:var(--chart-5,#0d9488);stroke-width:1.2;stroke-dasharray:5 4}
+  svg .fr{fill:none;stroke:var(--border,#94a3b8);stroke-width:1.5;stroke-dasharray:7 5}
+  svg .fr2{fill:color-mix(in srgb,var(--primary,#2563eb) 5%,transparent);stroke:var(--primary,#2563eb);stroke-width:1.5;stroke-dasharray:7 5}
+  svg .tx{fill:var(--foreground,#0f172a);stroke:none}
+  svg .ts{fill:var(--muted-foreground,#475569);stroke:none}
+  svg .ln{fill:none;stroke:var(--foreground,#0f172a);stroke-width:1.5}
+  svg .lnd{fill:none;stroke:var(--chart-5,#0d9488);stroke-width:1.3;stroke-dasharray:5 4}
+  svg .mk{fill:var(--foreground,#0f172a);stroke:none}
+  svg .mkd{fill:var(--chart-5,#0d9488);stroke:none}
+  .btn{padding:6px 12px;border:1px solid var(--border,#cbd5e1);border-radius:8px;font-size:12px;cursor:pointer;background:var(--card,#ffffff);color:var(--foreground,#0f172a)}
+  .btn.on{background:var(--primary,#2563eb);color:var(--primary-foreground,#ffffff);border-color:var(--primary,#2563eb)}
+</style>
+</head>
+<body class="bg-[var(--background,#f8fafc)] text-[var(--foreground,#0f172a)] antialiased p-0 m-0">
+<div class="p-3 space-y-3 min-w-0 max-w-[1100px] mx-auto">
+  <div>
+    <div class="text-lg font-bold">TestWarden — Corrected Architecture</div>
+    <div class="sub">Full vision (all levels, all languages) + Phase 1 prototype (Python · pytest · unit). The big architecture is unchanged in shape; Phase 1 is a slice of it.</div>
+  </div>
+  <div class="flex overflow-x-auto whitespace-nowrap border-b border-[var(--border,#cbd5e1)]" id="tabs"></div>
+
+  <!-- TAB 1 -->
+  <div id="t1" class="space-y-2"></div>
+  <!-- TAB 2 -->
+  <div id="t2" class="hidden"></div>
+  <!-- TAB 3 -->
+  <div id="t3" class="hidden"></div>
+  <!-- TAB 4 -->
+  <div id="t4" class="hidden"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s;
+// ---------- helpers ----------
+// phase1: 'a' active, 'd' deferred (with label), undefined = no styling
+function box(title,sub,opts={}){
+  const t=opts.tint?`tint-${opts.tint}`:'';
+  const cls=['box',t,opts.dim?'dim':''].join(' ');
+  const bd=opts.badge?`<span class="badge ${opts.bcls||''}">${opts.badge}</span>`:'';
+  return `<div class="${cls}"><div class="text-sm font-semibold">${title}${bd}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;
+}
+function layer(name,tint,inner,extra=''){
+  return `<div class="layer tint-${tint}"><div class="lt">${name}</div>${inner}${extra}</div>`;
+}
+const grid=(n,items)=>`<div class="grid grid-cols-1 sm:grid-cols-${n} gap-2">${items.join('')}</div>`;
+const arrow=t=>`<div class="arrow">▼ ${t||''}</div>`;
+
+// ---------- ARCHITECTURE (shared by tab1 and tab3 mode A) ----------
+// p = phase mode: false => full view, true => Phase 1 highlight
+function arch(p){
+  const A=(id)=>p?{badge:'ACTIVE IN PHASE 1',bcls:'b-active'}:{};
+  const D=(label)=>p?{dim:true,badge:label,bcls:'b-later'}:{badge:label,bcls:'b-later'};
+  const N=(label)=>p?{dim:true,badge:label,bcls:'b-later'}:{};
+  const o=[];
+  o.push(layer('Presentation','primary',
+    box('Web Dashboard (React)','add project &amp; env override · live SSE run status · human review &amp; PR export · results report',{tint:'primary',...A()})));
+  o.push(arrow('HTTPS / JSON / SSE'));
+  o.push('<div class="grid grid-cols-1 md:grid-cols-[1fr_270px] gap-3 items-stretch">'+layer('Backend API &amp; async workers','success',
+    grid(3,[
+      box('FastAPI REST API','routers · auth · SSE via pub/sub · thin: never runs jobs inline',{...A()}),
+      box('Job Queue (Redis + RQ / Celery)','durable queue · run state · cancel / resume',{...A()}),
+      box('Run Orchestrator Workers','per-level budget · retries · Docker runner · isolated from API',{...A()})
+    ]))+`<div class="layer tint-warning" style="border:2px dashed var(--warning,#d97706)"><div class="lt">External · offline CLI / CI</div>${box('Evaluation Harness','5–8 pinned public repos · benchmark metrics',{tint:'warning',...(p?{badge:'PHASE 1 (3 Python repos)',bcls:'b-active'}:{badge:'NEW PLACEMENT',bcls:'b-new'})})}<div class="sub mt-1">⇠ drives runs via REST API (not part of the production backend)</div></div></div>`);
+  o.push(arrow('resolve env, then analyse'));
+  o.push(layer('Environment Resolver — 3-tier hybrid (fixes auto-detect)','warning',
+    grid(3,[
+      box('Tier 1 · Explicit config','<code>testwarden.yaml</code> or UI override: install_cmd, test_cmd, dockerfile / compose_file, env_vars. Always wins.',{tint:'success',...A()}),
+      box('Tier 2 · Existing repo infra','repo Dockerfile · docker-compose.yml · devcontainer.json · CI file hints',{tint:'c1',...(p?{badge:'Dockerfile only',bcls:'b-active'}:{})}),
+      box('Tier 3 · Heuristic fallback','lockfiles / manifests (pyproject.toml, pom.xml, package.json) → base image + toolchain. Best-effort, never trusted blindly.',{tint:'c2',...A()})
+    ]),
+    `<div class="mt-2">${box('Build → Preflight gate','Build cached image (network ON) → smoke check (runner boots, tests collect) → fail fast with <code>env_setup_required</code> BEFORE spending any LLM tokens',{tint:'error',...A()})}</div>`));
+  o.push(arrow());
+  o.push(grid(2,[
+    layer('Analysis pipeline','c1',
+      grid(2,[
+        box('Ingestion + AST','tree-sitter per language: functions, classes, routes · separate OpenAPI parser (YAML/JSON)',{...A()}),
+        box('Baseline Coverage','via LanguageAdapter: coverage.py / JaCoCo / c8 · body lines only · per level',{...A()}),
+        box('Git History Mining','churn · recency · bug-fix heuristic, mapped to AST symbols',{...A()}),
+        box('Priority Ranking','risk_score × coverage_gap, ranked per level (the "× level" was removed — level is a category, not a number)',{...A()})
+      ])),
+    layer('Agent','c3',
+      `<div class="space-y-2">`+
+      box('Agent Loop','plan → generate → static verify → run → acceptance + coverage Δ → flaky check → repair · max 3 attempts per target',{...A()})+
+      box('Static &amp; Semantic Verifier','real tool per language: Python ast + venv import check · javac · tsc --noEmit · bounded retries, no infinite loop',{...A()})+
+      box('Model Abstraction','tiered: cheap generate, strong repair · escalates when acceptance or coverage gain is weak',{...A()})+
+      `</div>`)
+  ]));
+  o.push(arrow('adapter calls'));
+  // levels / types
+  const cell=(txt,kind)=>{
+    const map={a:'tint-success',l:'tint-warning',x:''};
+    return `<td class="${map[kind]||''}">${txt}</td>`;
+  };
+  const m=(r)=>`<tr><th>${r[0]}</th>${r.slice(1).map(c=>cell(c[0],c[1])).join('')}</tr>`;
+  const matrix=`<div class="overflow-x-auto"><table class="w-full"><tr><th>level \\ test type</th><th>behavior / characterization</th><th>regression (diff-targeted)</th><th>property-based</th><th>contract</th></tr>
+    ${m(['unit',[p?'Phase 1 ✔ ACTIVE':'Phase 1','a'],['Phase 4','l'],['Phase 5','l'],['— (no unit-level meaning)','x']])}
+    ${m(['integration',['Phase 3','l'],['Phase 4','l'],['Phase 5 (API fuzzing, e.g. Schemathesis)','l'],['Phase 5','l']])}
+    ${m(['e2e (LATER)',['Phase 6','l'],['Phase 6','l'],['— (impractical in a browser)','x'],['Phase 6','l']])}
+    </table></div>`;
+  o.push(layer('Levels, test types &amp; quality gates','c4',
+    `<div class="space-y-2">`+
+    box('LevelAdapter interface — one per level','select_targets · provision_env · plan_cases · level_prompt_rules · evaluate_acceptance (zero overlap with LanguageAdapter)',{...A()})+
+    grid(2,[
+      `<div class="box"><div class="text-xs font-semibold mb-1">LEVEL — what is under test</div>${grid(3,[
+        box('unit','one function / class',{tint:'success',...A()}),
+        box('integration','route / service + real DB',{...N('Phase 3')}),
+        box('e2e','browser flow, whole system',{...N('Phase 6')})
+      ])}</div>`,
+      `<div class="box"><div class="text-xs font-semibold mb-1">TEST TYPE — what the agent generates</div>${grid(2,[
+        box('behavior / characterization','default: pins current behavior',{tint:'success',...A()}),
+        box('regression','diff-targeted',{...N('Phase 4')}),
+        box('property-based','Hypothesis / fast-check',{...N('Phase 5')}),
+        box('contract','OpenAPI-driven',{...N('Phase 5')})
+      ])}</div>`
+    ])+
+    matrix+
+    `<div class="box tint-error"><div class="text-sm font-semibold">Quality gates — applied TO generated tests (mutation is NOT a test type)</div>
+      <ol class="sub list-decimal pl-5 mt-1">
+        <li>Coverage Δ &gt; 0 on the target (checked before the flaky check) ${p?'<span class="badge b-active">PHASE 1</span>':''}</li>
+        <li>Assertion quality — evaluate_acceptance rejects empty mocks &amp; tautologies ${p?'<span class="badge b-active">PHASE 1</span>':''}</li>
+        <li>Flaky check — 3 clean container reruns, only after acceptance ${p?'<span class="badge b-active">PHASE 1</span>':''}</li>
+        <li>Mutation testing — unit level only (mutmut / PIT / Stryker); explicitly not run on integration / e2e <span class="badge b-later">PHASE 2</span></li>
+        <li>Human review gate — Oracle-problem safeguard: tests ship as a Draft PR, never auto-merged ${p?'<span class="badge b-active">PHASE 1</span>':''}</li>
+      </ol></div>`+
+    `<div class="sub">PromptComposer merges <code>LevelAdapter.level_prompt_rules</code> + <code>LanguageAdapter.language_prompt_rules</code>. FixtureHook bridges Level + Language inside <code>provision_env</code> (fixtures are language-specific, so the level only declares <em>what</em> to seed, the language says <em>how</em>).</div>`+
+    `</div>`));
+  o.push(arrow('provision_env'));
+  o.push('<div class="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-3 items-stretch">'+layer('Execution environments (runtimes only)','error',
+    grid(3,[
+      box('Docker Sandbox','Build: network ON → Run: network OFF · read-only repo + writable overlay for test files, caches, coverage output',{...A()}),
+      box('Docker Compose (app + DB)','repo compose.yaml or testwarden.yaml · seed / reset hook',{...N('Phase 3')}),
+      box('Preview (app + browser)','app running, browser attached',{...N('Phase 6')})
+    ]))+`<div class="layer tint-c2" style="border:2px dashed var(--border,#cbd5e1)"><div class="lt">Standalone scanners (tools, not runtimes)</div><div class="space-y-2">${box('k6 Load','performance runner · results only',{...D('LATER · Phase 6')})}${box('Semgrep Scan','SAST scanner · results only',{...D('LATER · Phase 6')})}</div></div></div>`);
+  o.push(arrow('language tools'));
+  o.push(layer('Language adapter layer','c5',
+    `<div class="space-y-2">`+
+    grid(2,[
+      box('AdapterRegistry','resolves language per target / module, with a project default → multi-language repos supported',{...A()}),
+      box('LanguageAdapter interface','detect_toolchain · parse_ast · static_verify · build_test_command · build_coverage_command · build_mutation_command · parse_run_output · parse_coverage · language_prompt_rules',{...A()})
+    ])+
+    grid(3,[
+      box('PythonAdapter','tree-sitter-python · pytest · coverage.py · mutmut',{tint:'success',...A()}),
+      box('JavaAdapter','tree-sitter-java · JUnit 5 · Maven/Gradle · JaCoCo · PIT',{...N('Phase 7')}),
+      box('TypeScriptAdapter','tree-sitter-typescript · Jest/Vitest · c8 · Stryker',{...N('Phase 7')})
+    ])+`</div>`));
+  o.push(arrow('persists / requests'));
+  o.push(layer('Data &amp; external services','primary',
+    grid(2,[
+      box('PostgreSQL','projects · env_configs · runs · targets · tests · results',{...A()}),
+      box('Artifact / object storage','cloned repos · cached Docker images · logs · coverage XML/JSON · test files (local volume in Phase 1)',{...A()}),
+      box('GitHub (external)','clone repo · export Draft PR after human review',{...A()}),
+      box('LLM provider(s) (external)','tiered models',{...A()})
+    ])));
+  return o.join('');
+}
+
+// ---------- FLOWCHART ----------
+function step(core,adapter,opts={}){
+  const t=opts.dec?'dec':'box '+(opts.tint?'tint-'+opts.tint:'');
+  return `<div class="grid grid-cols-1 sm:grid-cols-[1fr_260px] gap-2 items-stretch">
+    <div class="${t}"><div class="text-sm font-semibold">${core[0]}</div>${core[1]?`<div class="sub">${core[1]}</div>`:''}</div>
+    ${adapter?`<div class="box tint-c5 border-dashed"><div class="sub">⇢ adapter / resolver</div><div class="text-xs font-semibold">${adapter}</div></div>`:'<div class="hidden sm:block"></div>'}
+  </div>`;
+}
+function branches(items){
+  return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-0 sm:pl-6">${items.map(i=>`<div class="box ${i[2]?'tint-'+i[2]:''}"><div class="text-xs font-bold">${i[0]}</div><div class="sub">${i[1]}</div></div>`).join('')}</div>`;
+}
+function flow(){
+  const a='<div class="arrow">▼</div>';
+  const o=[];
+  o.push(`<div class="grid grid-cols-1 sm:grid-cols-[1fr_260px] gap-2 mb-2"><div class="lt">Language-neutral core</div><div class="lt">Level + language adapters &amp; env resolver</div></div>`);
+  o.push(step(['1 · Add a project','repo URL · levels · test types · optional testwarden.yaml / env override'],''));
+  o.push(a);
+  o.push(step(['2 · Clone &amp; resolve environment','pick Tier 1 → 2 → 3'],'EnvironmentResolver (3-tier) + LanguageAdapter.detect_toolchain'));
+  o.push(a);
+  o.push(step(['3 · Build cached image &amp; preflight','network ON for build · verify the test runner boots and collects'],'Docker sandbox build'));
+  o.push(a);
+  o.push(step(['Env ready?',''],'',{dec:true}));
+  o.push(branches([['NO','Pause run: <code>env_setup_required</code> — notify user to add testwarden.yaml, then exit (no LLM cost spent)','error'],['YES','continue','success']]));
+  o.push(a);
+  o.push(step(['4 · Ingest + parse codebase','functions · classes · routes · OpenAPI'],'LanguageAdapter.parse_ast + OpenAPI parser'));
+  o.push(a);
+  // outer loop
+  const outer=[];
+  outer.push(`<div class="text-xs font-bold mb-2">⟲ OUTER LOOP — FOR EACH SELECTED LEVEL (unit → integration → e2e)</div>`);
+  outer.push(`<div class="space-y-1">`);
+  outer.push(step(['5a · Mine git history ∥ 5b · Run baseline coverage','churn · recency · fix heuristic ∥ body lines only (recomputed per level)'],'LanguageAdapter.build_coverage_command + parse_coverage'));
+  outer.push(a);
+  outer.push(step(['6 · Rank targets for this level','risk_score × coverage_gap'],'LevelAdapter.select_targets'));
+  outer.push(a);
+  // inner
+  const inner=[];
+  inner.push(`<div class="text-xs font-bold mb-2">⟲ INNER LOOP — FOR EACH TARGET IN THE LEVEL QUEUE</div><div class="space-y-1">`);
+  inner.push(step(['7 · Pick next target',''],''));
+  inner.push(a);
+  inner.push(step(['8 · Plan the cases',''],'LevelAdapter.plan_cases'));
+  inner.push(a);
+  inner.push(step(['9 · Generate the test','cheap model first'],'PromptComposer (level_prompt_rules + language_prompt_rules)'));
+  inner.push(a);
+  inner.push(step(['10 · Static &amp; semantic check','imports, symbols, syntax — against the real environment'],'LanguageAdapter.static_verify (ast+venv / javac / tsc)'));
+  inner.push(a);
+  inner.push(step(['Imports &amp; symbols valid?',''],'',{dec:true}));
+  inner.push(branches([
+    ['NO','Attempts left? (bounded, max 3, every try is charged) → YES: repair imports → back to step 9 · NO: Mark failed (unresolved imports) → go to “Targets left?”. No infinite loop, no dead end.','error'],
+    ['YES','continue','success']]));
+  inner.push(a);
+  inner.push(step(['11 · Provision env, seed fixtures &amp; run','unit: network OFF + writable overlay · fixtures are built HERE (moved from the static check)'],'LevelAdapter.provision_env + FixtureHook + LanguageAdapter.build_test_command'));
+  inner.push(a);
+  inner.push(step(['12 · Parse run &amp; compute coverage Δ','pass/fail · failure log · coverage of this target'],'LanguageAdapter.parse_run_output + parse_coverage'));
+  inner.push(a);
+  inner.push(step(['Passed AND meets acceptance?','pass + real assertions + coverage Δ &gt; 0'],'LevelAdapter.evaluate_acceptance',{dec:true}));
+  inner.push(branches([
+    ['NO','Attempts left? (max 3) → YES: read failure / quality log, escalate to strong model → back to step 9 · NO: Mark failed (flagged for review) → go to “Targets left?”','error'],
+    ['YES','continue','success']]));
+  inner.push(a);
+  inner.push(step(['13 · Flaky check — 3 clean container reruns','runs ONLY after acceptance, so cheap failures never burn 3 containers'],'Docker sandbox × 3'));
+  inner.push(a);
+  inner.push(step(['Stable across 3 reruns?',''],'',{dec:true}));
+  inner.push(branches([
+    ['NO','Discard as flaky (status = flaky) → go to “Targets left?”','warning'],
+    ['YES','Store accepted test (<code>needs_human_review = true</code>) → go to “Targets left?”','success']]));
+  inner.push(a);
+  inner.push(step(['Targets left in this level?','YES → back to step 7 · NO → exit inner loop'],'',{dec:true}));
+  inner.push(`</div>`);
+  outer.push(`<div class="frame tint-primary">${inner.join('')}</div>`);
+  outer.push(a);
+  outer.push(step(['14 · Measure final coverage','before vs after, for this level'],'LanguageAdapter.parse_coverage'));
+  outer.push(a);
+  outer.push(step(['15 · Mutation testing <span class="badge b-later">Phase 2 · unit only</span>','quality gate on accepted tests'],'LanguageAdapter.build_mutation_command (mutmut / PIT / Stryker)'));
+  outer.push(a);
+  outer.push(step(['More selected levels?','YES → back to the top of the outer loop (fresh coverage + ranking for the new level) · NO → exit'],'',{dec:true}));
+  outer.push(`</div>`);
+  o.push(`<div class="frame">${outer.join('')}</div>`);
+  o.push(a);
+  o.push(step(['16 · Results report &amp; human review gate','coverage Δ per level · mutation score · attempts · Oracle-problem warning (tests pin CURRENT behavior, may enshrine bugs)'],''));
+  o.push(a);
+  o.push(step(['17 · Export Draft PR to GitHub','human-approved tests only'],'GitHub (external)'));
+  return o.join('');
+}
+
+// ---------- PHASE 1 STANDALONE ----------
+function phase1(){
+  const o=[];
+  o.push(`<div class="sub mb-2">Everything below is a strict subset of the full architecture — same interfaces, same names. Only Python + pytest + unit are implemented; the other adapters / levels are simply not registered yet.</div>`);
+  o.push(layer('UI','primary',box('Minimal React dashboard','repo URL · optional testwarden.yaml / override · SSE live status · generated-test diff viewer · download / Draft PR')));
+  o.push(arrow('HTTPS / SSE'));
+  o.push(layer('Backend','success',grid(2,[
+    box('FastAPI','POST /projects · POST /runs · GET /runs/{id}/events (SSE) · GET /runs/{id}/report'),
+    box('Redis + RQ — single worker','runs one job at a time · state in Postgres')
+  ])));
+  o.push(arrow());
+  o.push(layer('Python EnvironmentResolver','warning',
+    `<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">`+
+    box('Tier 1','testwarden.yaml / UI override',{tint:'success'})+
+    box('Tier 2','existing Dockerfile',{tint:'c1'})+
+    box('Tier 3','pyproject.toml · requirements.txt · poetry.lock · uv.lock → python base image + install',{tint:'c2'})+
+    box('Preflight','<code>pytest --collect-only</code> in the built image; fail → env_setup_required',{tint:'error'})+
+    `</div>`));
+  o.push(arrow());
+  o.push(layer('Analysis (Python)','c1',grid(4,[
+    box('tree-sitter-python','functions, classes, methods'),
+    box('coverage.py','baseline, body lines only, per function'),
+    box('git log mining','churn + fix-commit heuristic'),
+    box('Priority ranking','risk × coverage_gap')
+  ])));
+  o.push(arrow('ranked queue'));
+  o.push(layer('Agent (unit level, Python)','c3',
+    `<div class="space-y-2">`+
+    grid(3,[
+      box('UnitLevelAdapter','select_targets · plan_cases · provision_env · evaluate_acceptance'),
+      box('PythonAdapter','parse_ast · static_verify · pytest cmd · coverage cmd · parsers · prompt rules'),
+      box('Model abstraction','cheap → strong LLM, 2 tiers')
+    ])+
+    box('Run loop (max 3 attempts / target)','plan → generate → static verify (ast + import resolution in the built venv) → run pytest in sandbox → coverage Δ + assertion check → 3× clean rerun flaky check → store as needs_human_review',{tint:'primary'})+
+    box('Docker sandbox','cached image · <code>--network none</code> at run · read-only repo + writable overlay for test file, .pytest_cache, .coverage')+
+    `</div>`));
+  o.push(arrow());
+  o.push(layer('Storage &amp; output','primary',grid(3,[
+    box('PostgreSQL','projects · env_configs · runs · targets · tests · results'),
+    box('Local volume','repos · image cache · logs · coverage.json · test files'),
+    box('Output','report (coverage before/after, attempts, flaky/failed counts) → human review → export tests / Draft PR')
+  ])));
+  o.push(`<div class="box tint-warning mt-2"><div class="text-sm font-semibold">Deliberately NOT in Phase 1 (but the seams are already there)</div><div class="sub">Java/TS adapters · integration &amp; e2e · compose / preview · mutation testing (Phase 2) · property-based / contract / regression types · k6 / Semgrep · multi-worker queue.</div></div>`);
+  o.push(`<div class="box tint-primary mt-2"><div class="text-sm font-semibold">Phase 1 end-to-end flow</div><div class="sub">add repo → clone → resolve env (Tier 1→3) → build image → preflight → parse + coverage + git mining → rank → for each target: plan → generate → static check → run → acceptance → flaky check → store → final coverage → report → human review → export.</div></div>`);
+  return o.join('');
+}
+
+// ---------- CHANGELOG ----------
+function changelog(){
+  const rows=[
+   ['Infinite loop on “Import known? = no” (no attempt spent)','Every repair is charged to the 3-attempt budget; on exhaustion the target is marked failed and the loop advances.'],
+   ['“Mark failed” and “Discard as flaky” were dead ends','Both now flow into “Targets left in this level?”.'],
+   ['build_fixtures attached to the static check','Moved into step 11 (provision env + fixtures + run); it is a FixtureHook, not a static concern.'],
+   ['“Next level” arrow fed the wrong decision','Outer loop per level: new level re-runs coverage + ranking, then enters the inner target loop.'],
+   ['Flaky check ran before acceptance','Order is now run → acceptance (coverage Δ + assertions) → flaky check (3 containers) → store.'],
+   ['Mutation listed as a test type; mutation on e2e / integration','Mutation is a quality gate, unit level only (Phase 2). Test types are behavior, regression, property-based, contract.'],
+   ['LevelAdapter / LanguageAdapter overlapped (prompt_pack, parse_*)','Disjoint interfaces; PromptComposer merges level + language rules; FixtureHook bridges them.'],
+   ['Auto-detect of any repo: unrealistic','3-tier resolver: explicit config → repo’s own Docker/compose → heuristics; plus build/run split and a preflight gate that fails fast before any LLM spend.'],
+   ['Oracle problem (tests may enshrine bugs)','Tests are characterization tests, flagged needs_human_review, exported as Draft PR only.'],
+   ['k6 / Semgrep listed as environments','Moved to a separate “standalone scanners” group (Phase 6).'],
+   ['Evaluation harness inside the production backend','Now an external CLI / CI tool that calls the API.'],
+   ['FastAPI running long jobs; no artifact store; coverage.py hard-coded; rank × level','Queue + workers, artifact storage, coverage via LanguageAdapter, ranking = risk × coverage_gap.']
+  ];
+  const yaml=`# testwarden.yaml — Tier 1 (always wins over auto-detect)
+language: python
+level: unit
+python:
+  version: "3.11"
+  install_cmd: "pip install -e .[test]"      # or: uv sync / poetry install
+  test_cmd: "pytest -x -q"
+  source_dirs: ["src"]
+  test_dir: "tests"
+  env_vars:
+    DJANGO_SETTINGS_MODULE: "app.settings.test"
+docker:
+  dockerfile: null          # set to use your own Dockerfile (Tier 2)
+  system_packages: ["libpq-dev"]
+limits:
+  max_attempts: 3
+  flaky_reruns: 3
+  run_timeout_sec: 600
+targets:
+  exclude: ["migrations/**", "**/__init__.py"]`;
+  return `<div class="overflow-x-auto"><table class="w-full"><tr><th>Original issue</th><th>How it is fixed</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
+  <div class="text-sm font-semibold mt-3 mb-1">Sample <code>testwarden.yaml</code> for Phase 1 (Python)</div><pre>${yaml}</pre>`;
+}
+
+// ---------- SVG flowcharts ----------
+const X=s=>s;
+function sn(x,y,w,h,t,s,cls){return `<rect class="${cls||'n'}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="tx" x="${x+w/2}" y="${s?y+h/2-3:y+h/2+5}" text-anchor="middle" font-size="13" font-weight="600">${t}</text>${s?`<text class="ts" x="${x+w/2}" y="${y+h/2+13}" text-anchor="middle" font-size="12">${s}</text>`:''}`}
+function sd(cx,cy,w,h,t){return `<polygon class="nd" points="${cx},${cy-h/2} ${cx+w/2},${cy} ${cx},${cy+h/2} ${cx-w/2},${cy}"/><text class="tx" x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12" font-weight="600">${t}</text>`}
+function sl(pts,o={}){const d='M'+pts.map(p=>p.join(' ')).join(' L');let r=`<path class="${o.dash?'lnd':'ln'}" d="${d}" marker-end="url(#${o.dash?'arrd':'arr'})"/>`;if(o.label)r+=`<text class="ts" x="${o.lx}" y="${o.ly}" font-size="12" font-weight="600" text-anchor="${o.anchor||'start'}">${o.label}</text>`;return r}
+function sa(y,h,t,sx){return `<rect class="na" x="798" y="${y}" width="290" height="${h}" rx="8"/><text class="tx" x="943" y="${y+h/2+4}" text-anchor="middle" font-size="12">${t}</text>`+sl([[sx||560,y+h/2],[798,y+h/2]],{dash:1})}
+function svgWrap(id,vb,body,minw){const fixed=body.replace(/url\(#(arrd?)\)/g,`url(#${id}-$1)`);return `<div class="overflow-x-auto"><svg id="${id}" viewBox="${vb}" class="w-full" style="min-width:${minw}px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="${id}-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0 L10 5 L0 10 z"/></marker><marker id="${id}-arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkd" d="M0 0 L10 5 L0 10 z"/></marker></defs>${fixed}</svg></div>`}
+function expBtns(id,name){return `<div class="flex gap-2 mb-2"><button class="btn" onclick="exportSvg('${id}','${name}',false)">Download SVG</button><button class="btn" onclick="exportSvg('${id}','${name}',true)">Download PNG</button></div>`}
+function exportSvg(id,name,png){
+  const src=document.getElementById(id);const clone=src.cloneNode(true);
+  const a=src.querySelectorAll('*'),b=clone.querySelectorAll('*');
+  a.forEach((el,i)=>{const cs=getComputedStyle(el);const t=b[i];
+    t.setAttribute('style',`fill:${cs.fill};stroke:${cs.stroke};stroke-width:${cs.strokeWidth};stroke-dasharray:${cs.strokeDasharray};font-family:${cs.fontFamily};font-weight:${cs.fontWeight};opacity:${cs.opacity}`);
+    if(el.tagName==='text')t.setAttribute('style',t.getAttribute('style')+`;font-size:${el.getAttribute('font-size')||12}px`);});
+  const probe=document.createElement('div');probe.style.background='var(--background,#f8fafc)';document.body.appendChild(probe);
+  let bg=getComputedStyle(probe).backgroundColor;document.body.removeChild(probe);
+  if(!bg||bg==='rgba(0, 0, 0, 0)')bg='#ffffff';
+  const vb=src.viewBox.baseVal;
+  clone.setAttribute('width',vb.width);clone.setAttribute('height',vb.height);
+  clone.insertAdjacentHTML('afterbegin',`<rect x="0" y="0" width="${vb.width}" height="${vb.height}" style="fill:${bg}"/>`);
+  const xml=new XMLSerializer().serializeToString(clone);
+  const dl=(blob,fn)=>{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();document.body.removeChild(l);setTimeout(()=>URL.revokeObjectURL(u),2000)};
+  if(!png){dl(new Blob([xml],{type:'image/svg+xml'}),name+'.svg');return}
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=vb.width*2;c.height=vb.height*2;const g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0);c.toBlob(bl=>dl(bl,name+'.png'))};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}
+// inner loop (shared by full flow and phase 1). dy shifts everything vertically
+function innerLoop(dy){
+  const Y=v=>v+dy;const o=[];
+  o.push(`<rect class="fr2" x="42" y="${Y(614)}" width="692" height="890" rx="12"/><text class="ts" x="54" y="${Y(632)}" font-size="12" font-weight="700">⟲ INNER LOOP · for each target</text>`);
+  o.push(sn(240,Y(638),320,44,'Pick next target',"from the level's ranked queue"));
+  o.push(sn(240,Y(706),320,44,'Plan test cases','target + selected test types'));
+  o.push(sn(240,Y(774),320,48,'Generate the test','cheap model first · strong on retry'));
+  o.push(sn(240,Y(846),320,48,'Static &amp; semantic check','Python ast+venv · javac · tsc --noEmit'));
+  o.push(sd(400,Y(946),230,56,'Imports &amp; symbols valid?'));
+  o.push(sn(240,Y(1000),320,52,'Provision env, fixtures &amp; run','unit: network OFF + writable overlay'));
+  o.push(sn(240,Y(1076),320,48,'Parse run &amp; coverage Δ','pass/fail · logs · target coverage Δ'));
+  o.push(sd(400,Y(1176),240,56,'Passed &amp; accepted?'));
+  o.push(sn(240,Y(1228),320,46,'Flaky check','3 clean container reruns · after acceptance'));
+  o.push(sd(400,Y(1322),190,54,'Stable?'));
+  o.push(sn(240,Y(1370),320,44,'Store accepted test','needs_human_review = true','ns'));
+  o.push(sd(400,Y(1460),230,56,'Targets left in this level?'));
+  // attempts diamonds + failed boxes
+  o.push(sd(134,Y(946),128,50,'Attempts?'));
+  o.push(sn(68,Y(998),132,44,'Mark failed','unresolved imports','ne'));
+  o.push(sn(68,Y(1076),132,44,'Read log','escalate · strong LLM'));
+  o.push(sd(134,Y(1176),128,50,'Attempts?'));
+  o.push(sn(68,Y(1230),132,44,'Mark failed','flagged for review','ne'));
+  o.push(sn(578,Y(1300),136,44,'Discard','status = flaky','nw'));
+  // spine arrows
+  [[682,706],[750,774],[822,846],[894,918]].forEach(p=>o.push(sl([[400,Y(p[0])],[400,Y(p[1])]])));
+  o.push(sl([[400,Y(974)],[400,Y(1000)]],{label:'yes',lx:408,ly:Y(992)}));
+  o.push(sl([[400,Y(1052)],[400,Y(1076)]]));
+  o.push(sl([[400,Y(1124)],[400,Y(1148)]]));
+  o.push(sl([[400,Y(1204)],[400,Y(1228)]],{label:'yes',lx:408,ly:Y(1222)}));
+  o.push(sl([[400,Y(1274)],[400,Y(1295)]]));
+  o.push(sl([[400,Y(1349)],[400,Y(1370)]],{label:'yes',lx:408,ly:Y(1364)}));
+  o.push(sl([[400,Y(1414)],[400,Y(1432)]]));
+  // imports NO branch
+  o.push(sl([[285,Y(946)],[198,Y(946)]],{label:'no',lx:241,ly:Y(938),anchor:'middle'}));
+  o.push(sl([[134,Y(921)],[134,Y(798)],[240,Y(798)]],{label:'yes · repair',lx:142,ly:Y(870)}));
+  o.push(sl([[134,Y(971)],[134,Y(998)]],{label:'no',lx:142,ly:Y(988)}));
+  o.push(sl([[68,Y(1020)],[54,Y(1020)],[54,Y(1460)],[285,Y(1460)]]));
+  // acceptance NO branch
+  o.push(sl([[280,Y(1176)],[198,Y(1176)]],{label:'no',lx:239,ly:Y(1168),anchor:'middle'}));
+  o.push(sl([[134,Y(1151)],[134,Y(1120)]],{label:'yes',lx:142,ly:Y(1142)}));
+  o.push(sl([[200,Y(1098)],[218,Y(1098)],[218,Y(812)],[240,Y(812)]]));
+  o.push(sl([[134,Y(1201)],[134,Y(1230)]],{label:'no',lx:142,ly:Y(1220)}));
+  o.push(sl([[68,Y(1252)],[54,Y(1252)]]));
+  // stable NO
+  o.push(sl([[495,Y(1322)],[578,Y(1322)]],{label:'no · flaky',lx:536,ly:Y(1314),anchor:'middle'}));
+  o.push(sl([[646,Y(1344)],[646,Y(1446)],[457,Y(1446)]]));
+  // targets YES loop back
+  o.push(sl([[515,Y(1460)],[722,Y(1460)],[722,Y(660)],[560,Y(660)]],{label:'yes · next target',lx:600,ly:Y(1478)}));
+  return o.join('');
+}
+function flowTab(){
+  const o=[];
+  o.push(`<rect class="fr" x="14" y="54" width="750" height="1828" rx="12"/><rect class="fr" x="780" y="54" width="326" height="1828" rx="12"/>`);
+  o.push(`<text class="ts" x="28" y="74" font-size="12" font-weight="700">LANGUAGE-NEUTRAL CORE</text><text class="ts" x="798" y="74" font-size="12" font-weight="700">LEVEL + LANGUAGE ADAPTERS &amp; ENV RESOLVER</text>`);
+  o.push(sl([[20,28],[60,28]])+`<text class="ts" x="66" y="32" font-size="12">flow</text>`+sl([[120,28],[160,28]],{dash:1})+`<text class="ts" x="166" y="32" font-size="12">adapter / resolver call</text><rect class="nw" x="340" y="16" width="60" height="22" rx="11"/><text class="tx" x="370" y="31" font-size="12" text-anchor="middle">LATER</text>`);
+  o.push(sn(240,76,320,48,'Add a project','repo URL · levels · test types · testwarden.yaml'));
+  o.push(sn(240,150,320,48,'Clone &amp; resolve environment','Tier 1 config → Tier 2 repo Docker → Tier 3 heuristics')+sa(150,48,'EnvironmentResolver + detect_toolchain'));
+  o.push(sn(240,224,320,48,'Build cached image &amp; preflight','network ON for build · verify runner boots')+sa(224,48,'Docker sandbox build + preflight'));
+  o.push(sd(400,324,210,56,'Env ready?'));
+  o.push(sn(28,300,186,48,'Pause: env_setup_required','notify user &amp; exit · 0 LLM cost','ne'));
+  o.push(sl([[295,324],[214,324]],{label:'no',lx:254,ly:316,anchor:'middle'}));
+  o.push(sn(240,380,320,48,'Ingest + parse codebase','functions · classes · routes · OpenAPI')+sa(380,48,'LanguageAdapter.parse_ast + OpenAPI'));
+  [[124,150],[198,224],[272,296]].forEach(p=>o.push(sl([[400,p[0]],[400,p[1]]])));
+  o.push(sl([[400,352],[400,380]],{label:'yes',lx:408,ly:372}));
+  o.push(`<rect class="fr" x="28" y="446" width="726" height="1284" rx="12"/><text class="ts" x="40" y="464" font-size="12" font-weight="700">⟲ OUTER LOOP · for each level</text>`);
+  o.push(sl([[400,428],[400,440],[316,440],[316,474]]));
+  o.push(sl([[400,440],[484,440],[484,474]]));
+  o.push(sn(240,474,152,50,'Mine git history','churn · recency · fixes'));
+  o.push(sn(408,474,152,50,'Baseline coverage','body lines · per level')+sa(474,50,'build_coverage_command + parse_coverage'));
+  o.push(sl([[316,524],[316,537],[400,537],[400,550]]));o.push(sl([[484,524],[484,537],[400,537]]));
+  o.push(sn(240,550,320,48,'Rank targets for this level','risk_score × coverage_gap')+sa(550,48,'LevelAdapter.select_targets'));
+  o.push(sl([[400,598],[400,638]]));
+  o.push(innerLoop(0));
+  // adapters for inner loop
+  o.push(sa(706,44,'LevelAdapter.plan_cases'));
+  o.push(sa(774,48,'PromptComposer (level + language rules)'));
+  o.push(sa(846,48,'LanguageAdapter.static_verify'));
+  o.push(sa(1000,52,'provision_env + FixtureHook + test_cmd'));
+  o.push(sa(1076,48,'parse_run_output + parse_coverage'));
+  o.push(sa(1152,48,'LevelAdapter.evaluate_acceptance',520));
+  o.push(sa(1228,46,'Docker sandbox × 3 reruns'));
+  o.push(sn(240,1524,320,46,'Measure final coverage','before vs after, per level')+sa(1524,46,'LanguageAdapter.parse_coverage'));
+  o.push(sl([[400,1488],[400,1524]],{label:'no',lx:408,ly:1512}));
+  o.push(sn(240,1592,320,46,'Mutation testing · Phase 2 · unit only','quality gate on accepted tests')+sa(1592,46,'build_mutation_command (mutmut / PIT)'));
+  o.push(sl([[400,1570],[400,1592]]));
+  o.push(sd(400,1688,230,56,'More selected levels?'));
+  o.push(sl([[400,1638],[400,1660]]));
+  o.push(sl([[515,1688],[744,1688],[744,499],[560,499]],{label:'yes · next level',lx:600,ly:1706}));
+  o.push(sn(240,1750,320,48,'Results report &amp; human review','coverage Δ · mutation score · Oracle warning'));
+  o.push(sl([[400,1716],[400,1750]],{label:'no',lx:408,ly:1740}));
+  o.push(sn(240,1820,320,48,'Export Draft PR to GitHub','human-approved tests only')+sa(1820,48,'GitHub (external)'));
+  o.push(sl([[400,1798],[400,1820]]));
+  return expBtns('svg-full-flow','testwarden-full-flow')+svgWrap('svg-full-flow','0 0 1120 1900',o.join(''),920);
+}
+function p1Flow(){
+  const dy=-230,o=[];
+  o.push(sn(240,14,320,44,'Add repo','URL · optional testwarden.yaml'));
+  o.push(sn(240,80,320,44,'Resolve env &amp; build image','Tier 1 yaml → Tier 2 Dockerfile → Tier 3 heuristics'));
+  o.push(sd(400,176,230,56,'Preflight OK?'));
+  o.push(sn(28,152,186,48,'env_setup_required','pytest --collect-only failed','ne'));
+  o.push(sl([[285,176],[214,176]],{label:'no',lx:250,ly:168,anchor:'middle'}));
+  o.push(sn(240,226,320,44,'Parse + coverage + git mining','tree-sitter · coverage.py · git log'));
+  o.push(sn(240,292,320,46,'Rank targets','risk_score × coverage_gap'));
+  o.push(sl([[400,58],[400,80]]));o.push(sl([[400,124],[400,148]]));
+  o.push(sl([[400,204],[400,226]],{label:'yes',lx:408,ly:220}));
+  o.push(sl([[400,270],[400,292]]));o.push(sl([[400,338],[400,408]]));
+  o.push(innerLoop(dy));
+  const e=1488+dy;
+  o.push(sn(240,e+36,320,46,'Final coverage','before vs after'));
+  o.push(sl([[400,e],[400,e+36]],{label:'no',lx:408,ly:e+26}));
+  o.push(sn(240,e+104,320,46,'Report &amp; human review','then export tests / Draft PR'));
+  o.push(sl([[400,e+82],[400,e+104]]));
+  return `<div class="box mt-3"><div class="text-sm font-semibold mb-2">Phase 1 run flow — Python · pytest · unit</div>${expBtns('svg-p1-flow','testwarden-phase1-flow')}${svgWrap('svg-p1-flow','0 0 780 '+(e+170),o.join(''),620)}</div>`;
+}
+// ---------- wiring ----------
+$('t1').innerHTML=arch(false);
+$('t2').innerHTML=flowTab();
+$('t4').innerHTML=changelog();
+$('t3').innerHTML=`<div class="flex gap-2 mb-3"><button class="btn on" id="mA">Inside full architecture (active vs deferred)</button><button class="btn" id="mB">Phase 1 standalone blueprint</button></div><div id="t3a" class="space-y-2">${arch(true)}</div><div id="t3b" class="hidden space-y-2">${phase1()}${p1Flow()}</div>`;
+$('mA').onclick=()=>{$('t3a').classList.remove('hidden');$('t3b').classList.add('hidden');$('mA').classList.add('on');$('mB').classList.remove('on')};
+$('mB').onclick=()=>{$('t3b').classList.remove('hidden');$('t3a').classList.add('hidden');$('mB').classList.add('on');$('mA').classList.remove('on')};
+const names=['1 · Full architecture','2 · Full run flow','3 · Phase 1 prototype','4 · Fixes &amp; testwarden.yaml'];
+$('tabs').innerHTML=names.map((n,i)=>`<div class="tab ${i?'':'on'}" data-i="${i}">${n}</div>`).join('');
+function showTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j==i));[1,2,3,4].forEach(k=>$('t'+k).classList.toggle('hidden',k!=+i+1));}
+$('tabs').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined)showTab(i);};
+const hm=location.hash.match(/^#tab([1-4])$/);if(hm)showTab(+hm[1]-1);
+</script>
+</body>
+</html>

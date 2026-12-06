@@ -7,6 +7,7 @@ built-in Python adapter is always registered.
 """
 
 from importlib.metadata import entry_points
+from pathlib import Path
 
 from app.languages.base import AdapterManifest, LanguageAdapter  # noqa: F401
 from app.languages.python import PythonAdapter
@@ -15,7 +16,11 @@ ENTRY_POINT_GROUP = "testwarden.languages"
 
 
 class AdapterRegistry:
-    """Maps a language id to an adapter instance."""
+    """Maps a language id or target file extension to an adapter instance.
+
+    Supports multi-language repositories by resolving per-target file
+    extensions first and falling back to the project's default language.
+    """
 
     def __init__(self) -> None:
         self._adapters: dict[str, LanguageAdapter] = {"python": PythonAdapter()}
@@ -36,6 +41,14 @@ class AdapterRegistry:
         then fail with a clear message (Section 8.3.2).
         """
         return self._adapters[language_id]
+
+    def resolve_for_file(self, file_path: str | Path, default_language: str = "python") -> LanguageAdapter:
+        """Resolve an adapter by target file extension, falling back to project default."""
+        suffix = Path(file_path).suffix.lower()
+        for adapter in self._adapters.values():
+            if suffix and suffix in adapter.file_extensions:
+                return adapter
+        return self.get(default_language)
 
     def list_adapters(self) -> list[LanguageAdapter]:
         """All registered adapters, for GET /languages (Section 8.3.2)."""

@@ -10,6 +10,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -24,7 +25,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 COVERAGE_STATES = ("uncovered", "partial", "covered", "unknown", "not_counted")
+RUN_STATES = ("queued", "resolving_env", "env_setup_required", "running", "completed", "failed", "cancelled")
 TEST_STATES = ("queued", "running", "accepted", "failed", "flaky", "skipped")
+REVIEW_STATES = ("pending", "approved", "rejected")
 
 
 class User(Base):
@@ -55,8 +58,26 @@ class Project(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
 
     user: Mapped["User"] = relationship(back_populates="projects")
+    env_config: Mapped["EnvConfig | None"] = relationship(back_populates="project", cascade="all, delete-orphan")
     functions: Mapped[list["Function"]] = relationship(back_populates="project", cascade="all, delete-orphan")
     runs: Mapped[list["Run"]] = relationship(back_populates="project", cascade="all, delete-orphan")
+
+
+class EnvConfig(Base):
+    """One-to-one Tier 1 / resolved environment configuration per project."""
+
+    __tablename__ = "env_configs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    resolution_tier: Mapped[str | None] = mapped_column(Text)
+    config_yaml: Mapped[str | None] = mapped_column(Text)
+    override_json: Mapped[dict | None] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+    project: Mapped["Project"] = relationship(back_populates="env_config")
 
 
 class Function(Base):
@@ -107,12 +128,17 @@ class Run(Base):
     """
 
     __tablename__ = "runs"
+    __table_args__ = (CheckConstraint(f"status IN {RUN_STATES!r}", name="ck_runs_status"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     project_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
     )
     status: Mapped[str] = mapped_column(Text, nullable=False, default="queued")
+    level: Mapped[str] = mapped_column(Text, nullable=False, default="unit")
+    test_types: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=lambda: ["behavior"])
+    env_resolution_tier: Mapped[str | None] = mapped_column(Text)
+    env_error: Mapped[str | None] = mapped_column(Text)
     commit_sha: Mapped[str | None] = mapped_column(Text)
     config_snapshot: Mapped[dict | None] = mapped_column(JSON)
     coverage_before: Mapped[float | None] = mapped_column(Float)
@@ -129,16 +155,24 @@ class GeneratedTest(Base):
     """One generated test for one function in one run (Section 6.5)."""
 
     __tablename__ = "generated_tests"
-    __table_args__ = (CheckConstraint(f"status IN {TEST_STATES!r}", name="ck_generated_tests_status"),)
+    __table_args__ = (
+        CheckConstraint(f"status IN {TEST_STATES!r}", name="ck_generated_tests_status"),
+        CheckConstraint(f"review_status IN {REVIEW_STATES!r}", name="ck_generated_tests_review_status"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     run_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("runs.id", ondelete="CASCADE"), nullable=False
     )
     function_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("functions.id"), nullable=False)
+    level: Mapped[str] = mapped_column(Text, nullable=False, default="unit")
+    test_type: Mapped[str] = mapped_column(Text, nullable=False, default="behavior")
     code: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(Text, nullable=False, default="queued")
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    coverage_delta: Mapped[float | None] = mapped_column(Float)
+    needs_human_review: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    review_status: Mapped[str] = mapped_column(Text, nullable=False, default="pending")
     explanation: Mapped[str | None] = mapped_column(Text)  # feature: explanation summaries (stream 6)
     # Cost telemetry (Section 6.5.2, Section 6.8).
     model: Mapped[str | None] = mapped_column(Text)
