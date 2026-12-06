@@ -1,6 +1,8 @@
 """Request and response schemas for the REST API (Section 6.9, Appendix E)."""
 
-from pydantic import BaseModel
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
 
 
 class RegisterRequest(BaseModel):
@@ -20,15 +22,24 @@ class TokenResponse(BaseModel):
 
 
 class ProjectCreate(BaseModel):
-    """POST /projects body (Appendix E). Creation starts ingestion."""
+    """POST /projects body (Appendix E). Supports optional Tier 1 env override."""
 
     name: str
     repo_url: str
     default_branch: str = "main"
-    language: str  # selects the adapter; unknown languages fail with a clear message (8.3.2)
+    language: str = "python"  # selects default adapter; unknown languages fail loudly (8.3.2)
+    env_override: dict[str, Any] | None = None
 
 
 class RunCreate(BaseModel):
-    """POST /projects/{id}/runs body. May restrict the set of functions."""
+    """POST /projects/{id}/runs body. Selects level, test types, and optional target subset."""
 
+    level: str = "unit"
+    test_types: list[str] = Field(default_factory=lambda: ["behavior"])
     function_ids: list[str] | None = None
+
+
+class TestReviewRequest(BaseModel):
+    """POST /runs/{run_id}/tests/{test_id}/review body (Human Review Gate)."""
+
+    review_status: Literal["approved", "rejected"]

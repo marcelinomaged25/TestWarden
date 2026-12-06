@@ -12,6 +12,7 @@ no network with the API container and never see its secrets (Section 5.7).
 """
 
 from app.config import settings
+from app.env.schema import PreflightResult
 from app.languages.base import LanguageAdapter
 from app.sandbox.results import RunResult
 
@@ -52,9 +53,19 @@ class SandboxManager:
         raise NotImplementedError("SandboxManager.rerun_clean: implement per Section 6.6 (stream 5)")
 
     def build_image(self, adapter: LanguageAdapter, repo_url: str, build_files_hash: str) -> str:
-        """Build or reuse the cached per-repository image (Section 5.7).
+        """Build Phase (network ON, writable): build or reuse the cached per-repo image.
 
         One image per target repository and language, cached by a hash of the
-        build files (Section 6.1). Owned by stream 5.
+        build/config files (Section 6.1). Run Phase later launches from this
+        cached image with `--network none`, read-only repo mount, and writable
+        `/tmp/run` overlay. Owned by stream 5.
         """
         raise NotImplementedError("SandboxManager.build_image: implement per Section 5.7 (stream 5)")
+
+    def preflight(self, image_tag: str, command: list[str]) -> PreflightResult:
+        """Run the fail-fast smoke check (e.g. `pytest --collect-only`) on a built image.
+
+        Executed before entering the agent loop so broken environments fail
+        with `env_setup_required` before any LLM tokens are spent. Owned by stream 5.
+        """
+        raise NotImplementedError("SandboxManager.preflight: implement preflight gate (stream 5)")

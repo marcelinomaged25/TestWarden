@@ -10,11 +10,13 @@ from dataclasses import dataclass
 
 @dataclass
 class CompatibilityReport:
-    """The pre-run check result (Section 6.1; payload example in Appendix E)."""
+    """The pre-run check result (Section 6.1 + 3-tier EnvironmentResolver preflight)."""
 
     compatible: bool
+    resolution_tier: str | None = None
     build_file: str | None = None
     image_available: bool = False
+    preflight_passed: bool = False
     functions_parsed: int | None = None
     git_commits: int | None = None
     reason: str | None = None

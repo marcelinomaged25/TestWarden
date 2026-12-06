@@ -1,28 +1,44 @@
-"""The agent loop (Sections 6.5, 7.4.2).
+"""The agent loop (Sections 6.5, 7.4.2 — updated architecture).
 
-Five steps, identical for every language: plan, generate, check, run,
-repair. At most three attempts; the import check never consumes an attempt;
-after two failed attempts repair routes to a stronger model; an accepted
-test is rerun three times in clean containers and any rerun failure marks
-it flaky. The agent never edits production code; a test that keeps failing
-on an assertion the code contradicts is flagged for human review
-(Section 6.5, distinguishing test faults from code bugs).
+Bounded loop per target, neutral to language and level:
+1. Plan cases (`LevelAdapter.plan_cases`).
+2. Generate test via `PromptComposer` (`level_prompt_rules` + `LanguageAdapter.prompt_pack`).
+3. Static & semantic check (`LanguageAdapter.static_check` against real env/compiler).
+   Failures ARE charged to MAX_ATTEMPTS (preventing infinite retry loops); if
+   attempts run out, mark failed and advance to the next target (no dead end).
+4. Provision env, run `FixtureHook` (if any), and execute in sandbox/runtime.
+5. Parse run + compute per-target coverage delta.
+6. Acceptance gate (`LevelAdapter.evaluate_acceptance`: pass + non-trivial
+   assertions + coverage_delta > 0) runs BEFORE flaky checks. Failures repair
+   with escalated strong model up to MAX_ATTEMPTS; exhaustion marks failed and
+   advances to the next target.
+7. Flaky check: 3 clean container reruns ONLY on accepted tests. Instability
+   discards as flaky and advances to the next target.
+8. Store accepted test flagged `needs_human_review = True` (Oracle-problem
+   safeguard; exported as Draft PR only after human approval).
 """
+
+from __future__ import annotations
 
 from app.agent.context import RunContext, TestRecord
 from app.config import settings
 from app.languages.base import FunctionDef, LanguageAdapter
+from app.levels import LevelAdapter, level_registry
 
 MAX_ATTEMPTS = settings.max_attempts
-IMPORT_RETRY_LIMIT = settings.import_retry_limit
+FLAKY_RERUNS = settings.flaky_reruns
 
 
-async def run_function(fn: FunctionDef, adapter: LanguageAdapter, ctx: RunContext) -> TestRecord:
-    """Run the plan/generate/check/run/repair loop for one function.
+async def run_function(
+    fn: FunctionDef,
+    adapter: LanguageAdapter,
+    ctx: RunContext,
+    level: LevelAdapter | None = None,
+) -> TestRecord:
+    """Run the bounded plan/generate/check/run/acceptance/flaky loop for one target.
 
-    Control flow follows Section 7.4.2: plan from the prompt pack, then up to
-    MAX_ATTEMPTS of generate, static_check (with import-fix retries), sandbox
-    run, and repair with the failure summary as feedback. Accept only after
-    the flaky reruns pass. Owned by stream 6.
+    Defaults `level` to `level_registry.get(ctx.level)` (Phase 1: unit).
+    Owned by stream 6.
     """
-    raise NotImplementedError("run_function: implement the loop of Section 7.4.2 (stream 6)")
+    _ = level or level_registry.get(ctx.level)
+    raise NotImplementedError("run_function: implement bounded Phase 1 loop (stream 6)")

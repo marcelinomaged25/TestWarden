@@ -13,10 +13,16 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="TESTWARDEN_", env_file=".env")
 
     database_url: str = "postgresql+psycopg2://testwarden:testwarden@localhost:5432/testwarden"
+    redis_url: str = "redis://localhost:6379/0"
+    artifact_root: str = "./data/artifacts"
 
     # Auth (Section 6.9). Replace with a real signing key in deployment.
     auth_secret_key: str = "change-me"
     auth_token_ttl_minutes: int = 60
+
+    # Defaults for Phase 1 (Python + pytest + unit tests).
+    default_level: str = "unit"
+    default_test_types: list[str] = ["behavior"]
 
     # Models (Section 5.5). Identifiers are configuration, stored with each run.
     model_default: str = "free-tier-model"
@@ -24,10 +30,12 @@ class Settings(BaseSettings):
     repair_escalation_after_attempts: int = 2
     embedding_model: str = "text-embedding-3-small"
 
-    # Agent loop (Section 6.5).
+    # Agent loop & quality gates (Section 6.5).
+    # Static/import repairs are charged to max_attempts to prevent infinite loops.
     max_attempts: int = 3
-    import_retry_limit: int = 3
     flaky_reruns: int = 3
+    min_coverage_delta: float = 0.0
+    require_human_review: bool = True
 
     # Cost control (Section 6.5.2). Hard caps from day one.
     cost_cap_per_run_usd: float = 5.0

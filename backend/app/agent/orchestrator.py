@@ -1,30 +1,40 @@
-"""Run orchestrator (Sections 5.3, 6.5).
+"""Run orchestrator executed inside isolated RQ workers (Sections 5.3, 6.5).
 
-Executes a run end to end: analysis (ingestion, mining, coverage), building
-the ranked queue, driving the agent loop over it, mutation scoring, and the
-final report. Stops generating when the cost cap is reached, marks the
-remaining functions skipped, and finalises the run with the metrics so far
-(Section 6.5.2).
+Executes a run end to end:
+1. Clone repo and resolve environment via 3-tier EnvironmentResolver.
+2. Build cached image (network ON) and run preflight smoke check; if preflight
+   fails, mark run `env_setup_required` and exit with zero LLM spend.
+3. Ingest + parse AST (and OpenAPI when applicable).
+4. Outer loop per selected level (Phase 1: unit only):
+   - Mine git history in parallel with baseline coverage.
+   - Rank targets by `risk_score * coverage_gap`.
+   - Inner loop over targets: plan -> generate -> static verify -> run ->
+     acceptance (coverage delta + assertions) -> 3x flaky check -> store.
+   - Measure final coverage for the level.
+   - Run mutation testing quality gate (Phase 2, unit level only).
+5. Produce report and hold accepted tests behind the Human Review Gate before
+   Draft PR export.
 """
+
+from __future__ import annotations
 
 from app.agent.context import TestRecord
 
 
 class RunOrchestrator:
-    """Coordinates ingestion, mining, coverage, the loop and reporting."""
+    """Coordinates env resolution, preflight, analysis, level loops, and reporting."""
 
     async def execute_run(self, run_id: str) -> None:
-        """Execute one run record end to end (Section 5.3). Owned by stream 7."""
-        raise NotImplementedError("RunOrchestrator.execute_run: implement per Sections 5.3, 6.5 (stream 7)")
+        """Execute one run record end to end inside a worker (Section 5.3). Owned by stream 7."""
+        raise NotImplementedError("RunOrchestrator.execute_run: implement per Phase 1 architecture (stream 7)")
 
-    async def run_queue(self, run_id: str, queue: list[str]) -> list[TestRecord]:
-        """Drive the agent loop over the ranked function queue (Section 6.3)."""
+    async def run_queue(self, run_id: str, queue: list[str], level: str = "unit") -> list[TestRecord]:
+        """Drive the agent loop over one level's ranked target queue (Section 6.3)."""
         raise NotImplementedError("RunOrchestrator.run_queue: implement per Section 6.5 (streams 6, 7)")
 
     def finalize_run(self, run_id: str) -> None:
-        """Measure coverage after, run mutation scoring, write the report.
+        """Measure final coverage, run Phase 2 unit mutation gate, and persist report.
 
-        Sections 6.4 (coverage_after), 6.7 (mutation score) and the report
-        endpoint of Section 6.9. Owned by streams 4 and 7.
+        Owned by streams 4 and 7.
         """
         raise NotImplementedError("RunOrchestrator.finalize_run: implement per Sections 6.4, 6.7 (streams 4, 7)")
